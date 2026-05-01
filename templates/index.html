@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AURALIS — Audio Extraction Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<svg class="grain" aria-hidden="true">
+  <filter id="noise">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch"/>
+    <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.55 0"/>
+  </filter>
+  <rect width="100%" height="100%" filter="url(#noise)"/>
+</svg>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="dot"></span>
+    <span class="wordmark">Auralis</span>
+    <span class="sep">/</span>
+    <span class="meta">audio extraction lab</span>
+  </div>
+  <div class="topbar-meta">
+    <span>EST. MMXXVI</span>
+    <span>UNIT №042</span>
+    <span class="rec"><i></i> REC</span>
+  </div>
+</header>
+
+<main class="stage">
+
+  <section class="hero">
+    <div class="reel-wrap" aria-hidden="true">
+      <svg class="reel" viewBox="0 0 200 200">
+        <defs>
+          <radialGradient id="reelGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#1a1714"/>
+            <stop offset="100%" stop-color="#0a0908"/>
+          </radialGradient>
+        </defs>
+        <circle cx="100" cy="100" r="96" fill="url(#reelGrad)" stroke="#e8dcc4" stroke-width="1"/>
+        <g class="reel-spokes">
+          <circle cx="100" cy="100" r="78" fill="none" stroke="#3a342c" stroke-width="0.7"/>
+          <circle cx="100" cy="100" r="60" fill="none" stroke="#3a342c" stroke-width="0.7"/>
+          <circle cx="100" cy="100" r="42" fill="none" stroke="#3a342c" stroke-width="0.7"/>
+          <circle cx="100" cy="100" r="24" fill="none" stroke="#3a342c" stroke-width="0.7"/>
+          <g stroke="#e8dcc4" stroke-width="1.5" stroke-linecap="round">
+            <line x1="100" y1="20" x2="100" y2="42"/>
+            <line x1="100" y1="158" x2="100" y2="180"/>
+            <line x1="20" y1="100" x2="42" y2="100"/>
+            <line x1="158" y1="100" x2="180" y2="100"/>
+            <line x1="44" y1="44" x2="58" y2="58"/>
+            <line x1="142" y1="142" x2="156" y2="156"/>
+            <line x1="156" y1="44" x2="142" y2="58"/>
+            <line x1="58" y1="142" x2="44" y2="156"/>
+          </g>
+          <circle cx="100" cy="100" r="10" fill="#ff4d1a"/>
+          <circle cx="100" cy="100" r="3.5" fill="#0a0908"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="masthead">
+      <p class="kicker">Issue 01 — Side A</p>
+      <h1>
+        <span class="line one">Pull the</span>
+        <span class="line two"><em>audio</em></span>
+        <span class="line three">from any tape.</span>
+      </h1>
+      <p class="dek">
+        Paste a YouTube address. We strip the picture, polish the signal,
+        and hand back a clean three-eight-five-kilobit MP3 — printed warm,
+        ready to file.
+      </p>
+    </div>
+  </section>
+
+  <section class="console" id="console">
+    <form id="form" autocomplete="off">
+      <label for="url">
+        <span class="lbl">01</span>
+        <span class="lbl-text">Source · Paste YouTube URL</span>
+      </label>
+      <div class="input-row">
+        <span class="prompt">▸</span>
+        <input
+          id="url" name="url" type="url" required
+          placeholder="https://www.youtube.com/watch?v=…"
+          spellcheck="false"
+        >
+        <button id="go" type="submit">
+          <span>Extract</span>
+          <svg viewBox="0 0 24 24" width="14" height="14" stroke-linecap="square" stroke-linejoin="miter" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h17M14 6l7 6-7 6"/></svg>
+        </button>
+      </div>
+      <p class="error" id="error" hidden></p>
+    </form>
+
+    <div class="rule"></div>
+
+    <div class="readout" id="readout">
+      <div class="readout-cell">
+        <span class="lbl">Status</span>
+        <strong id="status">Idle</strong>
+      </div>
+      <div class="readout-cell">
+        <span class="lbl">Bitrate</span>
+        <strong>192&nbsp;kbps</strong>
+      </div>
+      <div class="readout-cell">
+        <span class="lbl">Codec</span>
+        <strong>MPEG-1 / III</strong>
+      </div>
+      <div class="readout-cell">
+        <span class="lbl">Channels</span>
+        <strong>Stereo · 44.1k</strong>
+      </div>
+    </div>
+
+    <div class="vu" aria-hidden="true">
+      <div class="vu-row">
+        <span class="vu-lbl">L</span>
+        <div class="vu-bar"><span id="vuL"></span></div>
+      </div>
+      <div class="vu-row">
+        <span class="vu-lbl">R</span>
+        <div class="vu-bar"><span id="vuR"></span></div>
+      </div>
+    </div>
+
+    <div class="track" id="track" hidden>
+      <div class="track-info">
+        <p class="kicker small">Now Pressed</p>
+        <h2 id="trackTitle">—</h2>
+        <p id="trackMeta" class="track-meta">—</p>
+      </div>
+      <a id="dl" class="dl-btn" download>
+        <span class="dl-side">
+          <span class="dl-kicker">Side A · 192k</span>
+          <span class="dl-main">Download MP3</span>
+        </span>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"><path d="M12 4v14M6 13l6 6 6-6M4 21h16"/></svg>
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="ticker" aria-hidden="true">
+  <div class="ticker-track">
+    <span>★ AURALIS AUDIO LABORATORIES ★ ANALOG WARMTH · DIGITAL CLARITY ★ EXTRACTING SIGNAL FROM NOISE SINCE MMXXVI ★ NO PICTURE · ALL SOUND ★ AURALIS AUDIO LABORATORIES ★ ANALOG WARMTH · DIGITAL CLARITY ★ EXTRACTING SIGNAL FROM NOISE SINCE MMXXVI ★ NO PICTURE · ALL SOUND ★</span>
+    <span>★ AURALIS AUDIO LABORATORIES ★ ANALOG WARMTH · DIGITAL CLARITY ★ EXTRACTING SIGNAL FROM NOISE SINCE MMXXVI ★ NO PICTURE · ALL SOUND ★ AURALIS AUDIO LABORATORIES ★ ANALOG WARMTH · DIGITAL CLARITY ★ EXTRACTING SIGNAL FROM NOISE SINCE MMXXVI ★ NO PICTURE · ALL SOUND ★</span>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
